@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /config/
+Disallow: /database/
+Disallow: /uploads/
+Disallow: /*action=admin
+Disallow: /*action=account
+Disallow: /*action=checkout

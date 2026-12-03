@@ -1,0 +1,1 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 | MinhtuanHan</title><link rel="stylesheet" href="public/css/style.css"><main class="bag-page"><h1>Không tìm thấy trang</h1><a href="index.php">Về trang chủ</a></main></html>

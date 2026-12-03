@@ -1,0 +1,102 @@
+# Thay đổi
+
+- Giữ PHP MVC, HTML/CSS và thương hiệu hiện có; không tích hợp MiniPOS. Sửa đường dẫn CSS/ảnh để chạy domain root/subfolder, không thiết kế lại giao diện.
+- Cấu hình .env, session/headers, POST/CSRF, quyền từ DB, admin CLI, đăng ký chỉ user, DB rate limit, lỗi công khai không lộ SQL.
+- Commerce service cho size stock, transaction, locking, deadlock retry, snapshot, idempotency, giữ/hoàn/xuất tồn, COD và trạng thái admin/lịch sử.
+- VNPay server amount, merchant/checksum/amount/status validation, IPN idempotency và đối soát; Return read-only; cron hết hạn và late IPN. Endpoint demo query/refund/pay cũ giữ tên nhưng trả 410; không để public demo thực hiện thao tác tiền không kiểm quyền. API query/refund thật là hạng mục chưa hoàn thành.
+- Quản trị dashboard/đơn/khách; sản phẩm khuyến mãi, ẩn, size stock; xóa chuyển thành ngừng bán giữ dữ liệu lịch sử. Upload validation và thư mục không thực thi.
+- Migration additive, clean install không demo, SQL gốc mẫu chuyển vào legacy_examples. Dữ liệu/ảnh gốc giữ nguyên; không thêm tồn hay sản phẩm bán thật. Test-generated uploads loại khỏi gói.
+- Giỏ có chọn size, POST mutations; checkout COD/VNPay có điều kiện cấu hình, thông báo và receipt; guest order access theo session. Wishlist chỉ lưu thiết bị, ghi rõ phạm vi.
+- 404, robots/sitemap, placeholder chính sách; tài liệu triển khai/bảo mật/kiểm thử và giới hạn trung thực.
+
+## File đã sửa
+- `README.txt`
+- `README_ACCOUNT.txt`
+- `README_CATALOG.txt`
+- `README_FINAL.txt`
+- `README_IMAGES.txt`
+- `config/database.php`
+- `config/helpers.php`
+- `controllers/AccountController.php`
+- `controllers/AuthController.php`
+- `controllers/CartController.php`
+- `controllers/CatalogController.php`
+- `controllers/OrderController.php`
+- `controllers/ProductController.php`
+- `database/account_upgrade.sql`
+- `index.php`
+- `models/Order.php`
+- `models/Product.php`
+- `models/User.php`
+- `public/css/style.css`
+- `views/account/index.php`
+- `views/account/order_detail.php`
+- `views/account/orders.php`
+- `views/auth/forbidden.php`
+- `views/auth/login.php`
+- `views/auth/register.php`
+- `views/cart/index.php`
+- `views/catalog/index.php`
+- `views/checkout/index.php`
+- `views/checkout/success.php`
+- `views/pages/services.php`
+- `views/pages/story.php`
+- `views/partials/admin_header.php`
+- `views/partials/store_footer.php`
+- `views/partials/store_header.php`
+- `views/products/_form.php`
+- `views/products/create.php`
+- `views/products/detail.php`
+- `views/products/edit.php`
+- `views/products/index.php`
+- `views/products/shop.php`
+- `vnpay_php/config.php`
+- `vnpay_php/index.php`
+- `vnpay_php/vnpay_create_payment.php`
+- `vnpay_php/vnpay_ipn.php`
+- `vnpay_php/vnpay_pay.php`
+- `vnpay_php/vnpay_querydr.php`
+- `vnpay_php/vnpay_refund.php`
+- `vnpay_php/vnpay_return.php`
+
+## File thêm
+- `.env.example`
+- `.gitignore`
+- `.htaccess`
+- `AUDIT_REPORT.md`
+- `DEPLOYMENT_GUIDE.md`
+- `README.md`
+- `REMAINING_WORK.md`
+- `SECURITY_REPORT.md`
+- `TEST_REPORT.md`
+- `config/bootstrap.php`
+- `controllers/AdminController.php`
+- `database/001_commerce.sql`
+- `database/002_login_throttle.sql`
+- `database/README.md`
+- `database/install_clean.sql`
+- `database/legacy_examples/catalog_upgrade.sql`
+- `database/legacy_examples/product_images_upgrade.sql`
+- `database/legacy_examples/shop_mvc.sql`
+- `database/preflight.sql`
+- `models/Commerce.php`
+- `models/Vnpay.php`
+- `robots.txt`
+- `tests/README.md`
+- `tests/http_checks.py`
+- `tests/integration.php`
+- `tests/race_worker.php`
+- `tools/create_admin.php`
+- `tools/expire_orders.php`
+- `uploads/.htaccess`
+- `views/admin/commerce.php`
+- `views/checkout/receipt.php`
+- `views/pages/404.php`
+- `CHANGELOG.md`
+
+## Đổi vị trí
+- `database/catalog_upgrade.sql` → `database/legacy_examples/catalog_upgrade.sql`
+- `database/product_images_upgrade.sql` → `database/legacy_examples/product_images_upgrade.sql`
+- `database/shop_mvc.sql` → `database/legacy_examples/shop_mvc.sql`
+
+SQL và hướng dẫn cũ không còn là hướng dẫn cài đặt production. Source gốc được bảo toàn riêng (SHA256 681f4f982890ed7ad6f8ddcc43572dd9add38bc927220200dd719cb2f521f5f4).
