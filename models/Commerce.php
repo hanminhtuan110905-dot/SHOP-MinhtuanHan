@@ -11,15 +11,26 @@ class Commerce {
    $rows[$p['id']]=['id'=>$p['id'],'variant_id'=>$p['id'],'product_id'=>$p['product_id'],'size'=>$p['size'],'name'=>$p['name'],'image'=>$p['image'],'price'=>$p['price'],'stock'=>$p['stock'],'cart_qty'=>(int)$i['cart_qty']];
   }return $rows;
  }
+ public function sessionCart(): array {
+  $saved = $_SESSION['cart'] ?? [];
+  $available = $this->cart($saved);
+  $removed = array_diff_key($saved, $available);
+  if ($removed) {
+   $_SESSION['cart'] = array_diff_key($saved, $removed);
+   unset($_SESSION['checkout_key']);
+   flash('cart_notice', 'Đã bỏ ' . count($removed) . ' lựa chọn ngừng bán khỏi giỏ hàng.');
+  }
+  return $available;
+ }
  public function history(int $id,string $status,string $note,?int $actor=null):void {$q=$this->db->prepare('INSERT INTO order_history(order_id,actor_id,status,note) VALUES(?,?,?,?)');$q->execute([$id,$actor,$status,$note]);}
- public function place(array $c,array $cart,?int $uid,string $method,string $key):int {
+ public function place(array $c,array $cart,?int $uid,string $method,string $key, ?array $quotedPrices = null):int {
   for($attempt=0;$attempt<3;$attempt++){
-   try{return $this->placeOnce($c,$cart,$uid,$method,$key);}
+   try{return $this->placeOnce($c,$cart,$uid,$method,$key,$quotedPrices);}
    catch(PDOException $e){if(!in_array((int)($e->errorInfo[1]??0),[1213,1205],true)||$attempt===2)throw $e;usleep(random_int(10000,50000));}
   }
   throw new RuntimeException('Transaction retry exhausted');
  }
- private function placeOnce(array $c,array $cart,?int $uid,string $method,string $key):int {
+ private function placeOnce(array $c,array $cart,?int $uid,string $method,string $key, ?array $quotedPrices):int {
   if(!in_array($method,['COD','VNPAY'],true)||!$cart) throw new DomainException('Giỏ hàng hoặc thanh toán không hợp lệ.');
   $this->db->beginTransaction();
   try{
@@ -28,6 +39,9 @@ class Commerce {
    foreach($cart as $i){
     $q=$this->db->prepare('SELECT v.*,p.name,p.is_active,COALESCE(p.sale_price,p.price) price FROM product_variants v JOIN products p ON p.id=v.product_id WHERE v.id=? FOR UPDATE');$q->execute([(int)($i['variant_id']??0)]);$v=$q->fetch();$qty=(int)$i['cart_qty'];
     if(!$v || !$v['is_active'] || $qty<1 || $qty>999 || $v['stock']<$qty || $v['price']<=0) throw new DomainException('Sản phẩm/size đã hết hoặc số lượng không hợp lệ. Hãy kiểm tra giỏ hàng.');
+    if ($quotedPrices !== null && ($quotedPrices[$v['id']] ?? null) !== (string)$v['price']) {
+     throw new DomainException('Giá sản phẩm đã thay đổi. Vui lòng xem tổng tiền mới và xác nhận lại.');
+    }
     $unit=(int)round((float)$v['price']);$total+=$unit*$qty;$lines[]=[$v,$qty,$unit];
    }
    if($total<=0 || $total>9999999999) throw new DomainException('Tổng tiền không hợp lệ.');
