@@ -192,6 +192,39 @@ require __DIR__
 
 
 
+            <!-- ADD TO BAG -->
+
+            <?php if ((int)$product['quantity'] > 0): ?>
+
+                <form class="purchase-controls" method="post" action="index.php?action=add-cart">
+                    <?=csrf_field()?>
+                    <label>Kích cỡ
+                        <select required name="variant_id">
+                            <option value="">Chọn size</option>
+                            <?php foreach ($variants as $v): ?>
+                                <option value="<?=(int)$v['id']?>" <?=$v['stock'] < 1 ? 'disabled' : ''?>>
+                                    <?=e($v['size'])?> · <?=$v['stock'] < 1 ? 'Hết hàng' : 'Còn ' . (int)$v['stock']?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label>Số lượng
+                        <input required type="number" name="quantity" min="1" max="999" value="1">
+                    </label>
+                    <button class="product-add-bag" type="submit">Thêm vào giỏ hàng</button>
+                </form>
+
+            <?php else: ?>
+
+                <button
+                    class="product-add-bag disabled"
+                    type="button"
+                    disabled
+                >
+                    Unavailable
+                </button>
+
+            <?php endif; ?>
             <!-- WISHLIST -->
 
             <button
@@ -205,24 +238,7 @@ require __DIR__
 
 
 
-            <!-- ADD TO BAG -->
 
-            <?php if ((int)$product['quantity'] > 0): ?>
-
-                <form method="post" action="index.php?action=add-cart"><?=csrf_field()?>
-<label>Size <select name="variant_id" required><option value="">Chọn size</option><?php foreach($variants as $v):?><option value="<?=(int)$v['id']?>" <?=$v['stock']<1?'disabled':''?>><?=e($v['size'])?> (<?=(int)$v['stock']?> còn)</option><?php endforeach;?></select></label><input type="number" name="quantity" value="1" min="1" max="999" aria-label="Số lượng"><button class="product-add-bag" type="submit">Add to Bag</button></form>
-
-            <?php else: ?>
-
-                <button
-                    class="product-add-bag disabled"
-                    type="button"
-                    disabled
-                >
-                    Unavailable
-                </button>
-
-            <?php endif; ?>
 
 
 
