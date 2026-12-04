@@ -15,10 +15,15 @@ class OrderController
 
     public function checkout(): void
     {
-        $cart = $this->commerce->cart($_SESSION['cart'] ?? []);
+        $cart = $this->commerce->sessionCart();
         if (!$cart) {
             redirect('index.php?action=cart');
         }
+        $prices = array_map(static fn($line) => (string)$line['price'], $cart);
+        if ($prices !== ($_SESSION['checkout_prices'] ?? null)) {
+            unset($_SESSION['checkout_key']);
+        }
+        $_SESSION['checkout_prices'] = $prices;
         $_SESSION['checkout_key'] ??= bin2hex(random_bytes(32));
         $user = current_user();
         require __DIR__ . '/../views/checkout/index.php';
@@ -56,8 +61,8 @@ class OrderController
         if($method==='VNPAY' && env('VNPAY_ENABLED')!=='1'){flash('checkout_error','Thanh toán VNPay chưa được cấu hình.');redirect('index.php?action=checkout');}
         $key=$_POST['checkout_key']??'';
         if(!is_string($key)||!hash_equals($_SESSION['checkout_key']??'', $key)||strlen($key)!==64){http_response_code(419);exit('Vui lòng tải lại checkout.');}
-        try{$orderId=$this->commerce->place($customer,$cart,is_logged_in()?(int)$_SESSION['user']['id']:null,$method,$key);}
-        catch(DomainException $e){flash('checkout_error',$e->getMessage());redirect('index.php?action=checkout');}
+        try{$orderId=$this->commerce->place($customer,$cart,is_logged_in()?(int)$_SESSION['user']['id']:null,$method,$key,$_SESSION['checkout_prices'] ?? []);}
+        catch(DomainException $e){$_SESSION['_checkout_old'] = $customer; flash('checkout_error',$e->getMessage());redirect('index.php?action=checkout');}
         $_SESSION['order_access'][$orderId]=true;
         unset($_SESSION['cart'],$_SESSION['_checkout_old']);
         if($method==='VNPAY') redirect('vnpay_php/vnpay_create_payment.php?order_id='.$orderId);
