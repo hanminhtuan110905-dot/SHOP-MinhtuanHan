@@ -2,6 +2,14 @@
 
 Cửa hàng quần áo viết bằng PHP MVC và MySQL. Khách chọn size, đặt hàng và xem lại đơn. Quản trị viên nhập tồn theo size, cập nhật sản phẩm và xử lý đơn hàng.
 
+<p>
+  <img src="public/images/products/atelier-wool-jacket/cover.webp" alt="Atelier Wool Jacket" width="30%">
+  <img src="public/images/products/atelier-wool-jacket/detail_01.webp" alt="Chi tiết áo khoác" width="30%">
+  <img src="public/images/products/atelier-wool-jacket/detail_02.webp" alt="Góc nhìn khác của áo khoác" width="30%">
+</p>
+
+[![Kết quả kiểm thử](https://github.com/hanminhtuan110905-dot/SHOP-MinhtuanHan/actions/workflows/shop-tests.yml/badge.svg)](https://github.com/hanminhtuan110905-dot/SHOP-MinhtuanHan/actions/workflows/shop-tests.yml)
+
 ## Chạy trên XAMPP
 
 1. Đặt dự án trong `htdocs`. Bật Apache với `mod_rewrite` và MySQL hoặc MariaDB. Cấu hình yêu cầu PHP 8.2+, MySQL 8 hoặc MariaDB 10.6+.
