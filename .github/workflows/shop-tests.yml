@@ -1,0 +1,50 @@
+name: Shop tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  checkout-and-payments:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: minhtuanhan_test
+          MYSQL_USER: shop_test
+          MYSQL_PASSWORD: disposable-ci-only
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=24
+    env:
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: minhtuanhan_test
+      DB_USERNAME: shop_test
+      DB_PASSWORD: disposable-ci-only
+      APP_ENV: local
+      VNPAY_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo_mysql, mbstring, fileinfo
+          coverage: none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install Pillow
+      - name: Initialize disposable database
+        env:
+          MYSQL_PWD: disposable-ci-only
+        run: |
+          for migration in database/install_clean.sql database/001_commerce.sql database/002_login_throttle.sql; do
+            mysql --host="$DB_HOST" --user="$DB_USERNAME" "$DB_DATABASE" < "$migration"
+          done
+      - name: Run integration tests
+        run: |
+          php tests/integration.php | tee "$RUNNER_TEMP/integration.log"
+          grep -q '^TOTAL [1-9][0-9]* PASS' "$RUNNER_TEMP/integration.log"
+      - name: Run HTTP and concurrency tests
+        run: python tests/http_checks.py
