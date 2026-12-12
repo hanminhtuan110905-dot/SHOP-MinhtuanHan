@@ -6,4 +6,4 @@ Chỉ chạy trên BẢN SAO SOURCE và database riêng tên kết thúc `_test`
 3. `python tests/http_checks.py` — cần Python/Pillow, binary php trong PATH hoặc PHP_BINARY trỏ đến executable PHP. Bật pdo_mysql, mbstring, fileinfo, ctype và session với session.save_path ghi được. HTTP_TEST_PORT mặc định 8088. Chạy từ bản sao source; không có server khác trên port này. Test race_worker chạy 2 process PHP đồng thời.
 4. Syntax: chạy php -l cho từng file PHP. Trên PowerShell: `Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }`.
 
-Test HTTP không kiểm Apache .htaccess, HTTPS thật hoặc visual layout. Tự kiểm các mục đó theo DEPLOYMENT_GUIDE.md. Sau test có thể bỏ database và source copy TEST theo quy trình nội bộ; test không tự xóa database để bảo toàn bằng chứng.
+Test HTTP không kiểm Apache .htaccess, HTTPS thật hoặc visual layout. Tự kiểm các mục đó theo [hướng dẫn triển khai](../docs/deployment.md). Sau test có thể bỏ database và source copy TEST theo quy trình nội bộ; test không tự xóa database để bảo toàn bằng chứng.
