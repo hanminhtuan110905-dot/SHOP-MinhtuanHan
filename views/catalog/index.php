@@ -38,9 +38,8 @@ $isNew  = !empty($filters['new']);
 |--------------------------------------------------------------------------
 */
 
-function catalog_url(array $changes = []): string
+$catalogUrl = static function (array $changes = []) use ($filters): string
 {
-    global $filters;
 
     $params = [
         'action' => 'catalog'
@@ -96,8 +95,8 @@ function catalog_url(array $changes = []): string
     }
 
 
-    return 'index.php?' . http_build_query($params);
-}
+    return e('index.php?' . http_build_query($params));
+};
 
 ?>
 
@@ -146,10 +145,7 @@ function catalog_url(array $changes = []): string
 
             <a
                 class="<?= !$type && !$isNew ? 'active' : '' ?>"
-                href="<?= $gender === 'men'
-                    ? 'index.php?action=men'
-                    : 'index.php?action=women'
-                ?>"
+                href="<?= $catalogUrl(['type' => null, 'new' => null]) ?>"
             >
                 Xem tất cả sản phẩm
             </a>
@@ -157,7 +153,7 @@ function catalog_url(array $changes = []): string
 
             <a
                 class="<?= $isNew ? 'active' : '' ?>"
-                href="<?= catalog_url([
+                href="<?= $catalogUrl([
                     'new'  => 1,
                     'type' => null
                 ]) ?>"
@@ -168,7 +164,7 @@ function catalog_url(array $changes = []): string
 
             <a
                 class="<?= $type === 'ready-to-wear' ? 'active' : '' ?>"
-                href="<?= catalog_url([
+                href="<?= $catalogUrl([
                     'type' => 'ready-to-wear',
                     'new'  => null
                 ]) ?>"
@@ -179,7 +175,7 @@ function catalog_url(array $changes = []): string
 
             <a
                 class="<?= $type === 'shoes' ? 'active' : '' ?>"
-                href="<?= catalog_url([
+                href="<?= $catalogUrl([
                     'type' => 'shoes',
                     'new'  => null
                 ]) ?>"
@@ -190,7 +186,7 @@ function catalog_url(array $changes = []): string
 
             <a
                 class="<?= $type === 'bags' ? 'active' : '' ?>"
-                href="<?= catalog_url([
+                href="<?= $catalogUrl([
                     'type' => 'bags',
                     'new'  => null
                 ]) ?>"
@@ -201,7 +197,7 @@ function catalog_url(array $changes = []): string
 
             <a
                 class="<?= $type === 'accessories' ? 'active' : '' ?>"
-                href="<?= catalog_url([
+                href="<?= $catalogUrl([
                     'type' => 'accessories',
                     'new'  => null
                 ]) ?>"
@@ -224,7 +220,7 @@ function catalog_url(array $changes = []): string
 
             <a
                 class="<?= $gender === 'men' ? 'active' : '' ?>"
-                href="<?= catalog_url([
+                href="<?= $catalogUrl([
                     'gender' => 'men'
                 ]) ?>"
             >
@@ -234,7 +230,7 @@ function catalog_url(array $changes = []): string
 
             <a
                 class="<?= $gender === 'women' ? 'active' : '' ?>"
-                href="<?= catalog_url([
+                href="<?= $catalogUrl([
                     'gender' => 'women'
                 ]) ?>"
             >
@@ -246,15 +242,9 @@ function catalog_url(array $changes = []): string
         <?php else: ?>
 
 
-            <?php
-            // Ở trang category chung (Shoes/Bags/Accessories/Ready-to-Wear),
-            // luôn giữ lại type khi người dùng chuyển Nam/Nữ.
-            $baseTypeQuery = $type ? '&type=' . rawurlencode($type) : '';
-            ?>
-
             <a
                 class="<?= !$gender ? 'active' : '' ?>"
-                href="index.php?action=catalog<?= $baseTypeQuery ?>"
+                href="<?= $catalogUrl(['gender' => null]) ?>"
             >
                 Tất cả
             </a>
@@ -262,10 +252,7 @@ function catalog_url(array $changes = []): string
 
             <a
                 class="<?= $gender === 'men' ? 'active' : '' ?>"
-                href="<?= $type
-                    ? 'index.php?action=catalog&type=' . rawurlencode($type) . '&gender=men'
-                    : 'index.php?action=men'
-                ?>"
+                href="<?= $catalogUrl(['gender' => 'men']) ?>"
             >
                 Nam
             </a>
@@ -273,10 +260,7 @@ function catalog_url(array $changes = []): string
 
             <a
                 class="<?= $gender === 'women' ? 'active' : '' ?>"
-                href="<?= $type
-                    ? 'index.php?action=catalog&type=' . rawurlencode($type) . '&gender=women'
-                    : 'index.php?action=women'
-                ?>"
+                href="<?= $catalogUrl(['gender' => 'women']) ?>"
             >
                 Nữ
             </a>
@@ -733,6 +717,9 @@ function catalog_url(array $changes = []): string
 
 
 
+        <?php if (($filters['q'] ?? '') !== ''): ?>
+            <input type="hidden" name="q" value="<?= e($filters['q']) ?>">
+        <?php endif; ?>
         <!-- MIN PRICE -->
 
         <label>

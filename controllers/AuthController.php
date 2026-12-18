@@ -120,7 +120,7 @@ class AuthController
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             verify_csrf();
         }
-        unset($_SESSION['user'], $_SESSION['cart'], $_SESSION['order_access']);
+        $_SESSION = [];
         session_regenerate_id(true);
         flash('success', 'Bạn đã đăng xuất.');
         redirect('index.php');

@@ -24,6 +24,13 @@ def token(html):return re.search('name="csrf_token" value="([a-f0-9]+)"',html).g
 try:
  for path in ['index.php','index.php?action=catalog','index.php?action=product&id='+str(fixture['product_id']),'index.php?action=login','index.php?action=register','index.php?action=cart']:
   status,body,_=req(path);check(status==200 and 'Fatal error' not in body,'render '+path)
+ status,h,_=req('index.php?action=men&q=Atelier')
+ import html
+ tabs=re.search(r'<nav[^>]*class="catalog-tabs".*?</nav>',h,re.S)
+ links=re.findall(r'href="([^"]+)"',tabs.group(0)) if tabs else []
+ queries=[urllib.parse.parse_qs(urllib.parse.urlsplit(html.unescape(link)).query) for link in links]
+ check(status==200 and any(q.get('gender')==['men'] and q.get('type')==['shoes'] and q.get('q')==['Atelier'] for q in queries),'category tabs retain gender and search')
+ check('name="q" value="Atelier"' in h,'filter form retains search text')
  check(req('index.php?action=unknown')[0]==404,'unknown route 404')
  check(req('index.php?action=add-cart&id=1')[0]==405,'GET cart mutation denied')
  check(req('index.php?action=place-order',{'csrf_token':'forged'})[0]==419,'checkout forged CSRF denied')
@@ -72,8 +79,12 @@ try:
  parts.append(('--'+boundary+'\r\nContent-Disposition: form-data; name="image"; filename="test.png"\r\nContent-Type: image/png\r\n\r\n').encode()+b.getvalue()+('\r\n--'+boundary+'--\r\n').encode())
  r=op.open(urllib.request.Request(base+'index.php?action=store',data=b''.join(parts),headers={'Content-Type':'multipart/form-data; boundary='+boundary}));check(r.status==200,'valid image and admin create product')
  new_id=int(run_php('require "config/database.php";echo (new Database())->connect()->query("SELECT MAX(id) FROM products")->fetchColumn();'))
+ status,h,_=req('index.php?action=edit&id='+str(new_id))
+ check(status==200 and 'name="sale_price" value="100000"' in h,'edit form displays sale price as whole dong')
  check(req('index.php?action=update',{'csrf_token':t,'id':new_id,'category_id':1,'name':'HTTP CRUD Updated','price':120000,'quantity':99999,'is_active':1,'sale_price':100000})[0]==200,'admin edit product')
  check(req('index.php?action=admin-stock',{'csrf_token':t,'product_id':new_id,'size':'XL','delta':3})[0]==200,'admin add actual size stock')
+ status,h,_=req('index.php?action=admin-stock',{'csrf_token':t,'product_id':new_id,'size':'XL','delta':-4})
+ check(status==200 and 'Không thể cập nhật tồn kho' in h and 'XL: 3' in h,'rejected stock change visible on edit page')
  check(req('index.php?action=admin-stock',{'csrf_token':t,'product_id':new_id,'size':'INVALID','delta':3})[0]==422,'invalid size rejected')
  check(req('index.php?action=delete',{'csrf_token':t,'id':new_id})[0]==200 and req('index.php?action=product&id='+str(new_id))[0]==404,'admin stop sale preserves product and hides storefront')
  check(req('index.php?action=sitemap')[0]==200,'sitemap response')
@@ -86,5 +97,5 @@ try:
  temp=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()));h=temp.open(base+'index.php?action=login').read().decode();ct=token(h)
  try:temp.open(base+'index.php?action=login-submit',urllib.parse.urlencode({'csrf_token':ct,'email':'rate-test@example.invalid','password':'wrong-password'}).encode());raise AssertionError('rate limit bypass')
  except urllib.error.HTTPError as e:check(e.code==429,'DB login limiter survives new sessions')
- print('UNTESTED browser visual/mobile: Chromium launch blocked by environment Unix socket restrictions')
+ print('Browser layout checks are separate from this HTTP suite.')
 finally:server.terminate();server.wait()

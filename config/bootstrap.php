@@ -16,6 +16,7 @@ set_exception_handler(function(Throwable $e) {
 });
 if (PHP_SAPI !== 'cli') {
     header('X-Content-Type-Options: nosniff'); header('X-Frame-Options: SAMEORIGIN');
+    header("Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Cache-Control: no-store');
     ini_set('session.use_strict_mode','1'); ini_set('session.use_only_cookies','1');

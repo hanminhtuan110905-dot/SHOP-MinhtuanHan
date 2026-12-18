@@ -2,7 +2,7 @@ Options -Indexes
 RewriteEngine On
 RewriteRule ^(?:config|models|controllers|views|database|tests|tools|backups|storage)(?:/|$) - [F,L,NC]
 RewriteRule (^|/)\. - [F,L]
-<FilesMatch "(?i)\.(sql|log|bak|rar|zip|md|txt|ini|env)$">
+<FilesMatch "(?i)^(?!robots\.txt$).*\.(sql|log|bak|rar|zip|md|txt|ini|env)$">
 Require all denied
 </FilesMatch>
 DirectoryIndex index.php

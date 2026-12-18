@@ -3,7 +3,7 @@
 <body class="account-body">
 <header class="account-header"><a href="index.php" class="account-back">← Tiếp tục mua sắm</a><a href="index.php" class="account-wordmark">MinhtuanHan</a><span></span></header>
 <main class="bag-page"><?php if($msg=flash("error")):?><p role="alert"><?=e($msg)?></p><?php endif;?>
-  <div class="bag-title"><p class="auth-kicker">Your Selection</p><h1>Giỏ hàng</h1><p><?= count($cart) ?> sản phẩm trong lựa chọn của bạn</p></div>
+  <?php if ($notice = flash("cart_notice")): ?><p role="status"><?=e($notice)?></p><?php endif; ?><div class="bag-title"><p class="auth-kicker">Your Selection</p><h1>Giỏ hàng</h1><p><?= count($cart) ?> sản phẩm trong lựa chọn của bạn</p></div>
   <?php if(!$cart): ?>
     <section class="bag-empty"><h2>Giỏ hàng của bạn đang trống</h2><p>Khám phá bộ sưu tập mới của MinhtuanHan.</p><a class="luxury-dark-btn" href="index.php">Khám phá sản phẩm</a></section>
   <?php else: ?>
@@ -17,7 +17,7 @@
       </article>
       <?php endforeach; ?>
     </section>
-    <aside class="bag-summary"><p class="auth-kicker">Order Summary</p><h2>Tóm tắt đơn hàng</h2><div class="bag-summary-row"><span>Tạm tính</span><span><?=number_format($total,0,',','.')?> ₫</span></div><div class="bag-summary-row muted"><span>Phí giao hàng</span><span>Chưa bao gồm, shop xác nhận riêng</span></div><div class="bag-summary-total"><span>Tổng cộng</span><strong><?=number_format($total,0,',','.')?> ₫</strong></div><a class="luxury-dark-btn full" href="index.php?action=checkout">Tiến hành thanh toán</a><button class="bag-update" type="submit">Cập nhật giỏ hàng</button><button class="bag-clear" type="submit" formaction="index.php?action=clear-cart">Xóa toàn bộ</button></aside>
+    <aside class="bag-summary"><p class="auth-kicker">Order Summary</p><h2>Tóm tắt đơn hàng</h2><div class="bag-summary-row"><span>Tạm tính</span><span><?=number_format($total,0,',','.')?> ₫</span></div><div class="bag-summary-row muted"><span>Phí giao hàng</span><span>Chưa bao gồm, shop xác nhận riêng</span></div><div class="bag-summary-total"><span>Tổng cộng</span><strong><?=number_format($total,0,',','.')?> ₫</strong></div><button class="luxury-dark-btn full" type="submit" name="next" value="checkout">Tiến hành thanh toán</button><button class="bag-update" type="submit">Cập nhật giỏ hàng</button><button class="bag-clear" type="submit" formaction="index.php?action=clear-cart">Xóa toàn bộ</button></aside>
   </form>
   <?php endif; ?>
 </main></body></html>

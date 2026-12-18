@@ -20,7 +20,10 @@
         <div class="admin-form-actions"><a href="index.php?action=admin">Hủy</a><button class="admin-dark-button" type="submit">Cập nhật</button></div>
     </form>
 </main>
-<section class="bag-page"><h2>Tồn khả dụng theo size</h2><?php require_once __DIR__.'/../../models/Commerce.php'; $variants=(new Commerce((new Database())->connect()))->variants((int)$product['id']); foreach($variants as $v):?><p><?=e($v['size'])?>: <?=(int)$v['stock']?></p><?php endforeach;?>
+<section class="bag-page"><h2>Tồn khả dụng theo size</h2>
+<?php foreach (['success','error'] as $level): if ($message=flash($level)): ?>
+<p role="alert"><?=e($message)?></p>
+<?php endif; endforeach; ?><?php require_once __DIR__.'/../../models/Commerce.php'; $variants=(new Commerce((new Database())->connect()))->variants((int)$product['id']); foreach($variants as $v):?><p><?=e($v['size'])?>: <?=(int)$v['stock']?></p><?php endforeach;?>
 <form method="post" action="index.php?action=admin-stock"><?=csrf_field()?><input type="hidden" name="product_id" value="<?=(int)$product['id']?>"><label>Size <input name="size" required placeholder="S, M, L, XL, XXL, 40, 40.5, ONE"></label><label>Điều chỉnh tồn (+nhập / -giảm) <input type="number" name="delta" required></label><button>Lưu tồn thực tế</button></form><p>Nhập số lượng đã kiểm kê, không phân bổ tự động từ tồn tổng cũ. Tồn trên là lượng có thể bán, đã trừ đơn giữ hàng.</p></section></body>
 </html>
 

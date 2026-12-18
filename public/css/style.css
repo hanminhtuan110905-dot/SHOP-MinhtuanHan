@@ -1983,3 +1983,8 @@ summary::after {
     object-fit: contain;
   }
 }
+
+.purchase-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(5rem,6rem); gap:12px; margin:20px 0 12px; }
+.purchase-controls label { display:grid; gap:6px; font-size:.9rem; }
+.purchase-controls select, .purchase-controls input { box-sizing:border-box; width:100%; min-width:0; min-height:44px; padding:8px; color:#171717; background:#fff; border:1px solid #aaa; font:inherit; }
+.purchase-controls .product-add-bag { grid-column:1/-1; margin:0; }
