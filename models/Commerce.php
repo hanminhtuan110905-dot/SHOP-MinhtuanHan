@@ -26,7 +26,17 @@ class Commerce {
  public function place(array $c,array $cart,?int $uid,string $method,string $key, ?array $quotedPrices = null):int {
   for($attempt=0;$attempt<3;$attempt++){
    try{return $this->placeOnce($c,$cart,$uid,$method,$key,$quotedPrices);}
-   catch(PDOException $e){if(!in_array((int)($e->errorInfo[1]??0),[1213,1205],true)||$attempt===2)throw $e;usleep(random_int(10000,50000));}
+   catch (PDOException $e) {
+    // A competing checkout may change the snapshot on MariaDB (1020).
+    // placeOnce rolls back before we re-read stock and prices.
+    $code = (int)($e->errorInfo[1] ?? 0);
+    if (!in_array($code, [1213, 1205, 1020], true)) throw $e;
+    if ($attempt === 2) {
+     error_log('Checkout transaction retry limit, database code ' . $code);
+     throw new DomainException('Kho đang bận. Vui lòng kiểm tra lại giỏ hàng và thử lại.', 0, $e);
+    }
+    usleep(random_int(10000, 50000));
+   }
   }
   throw new RuntimeException('Transaction retry exhausted');
  }
@@ -67,6 +77,7 @@ class Commerce {
    if(!$o) throw new DomainException('Không có đơn hàng.');
    $map=['pending'=>['confirmed','cancelled'],'confirmed'=>['packing','cancelled'],'packing'=>['shipping','cancelled'],'shipping'=>['completed'],'completed'=>[],'cancelled'=>[]];
    if($next==='refunded'){
+    if ($o['order_status'] === 'shipping') throw new DomainException('Cần xác minh tình trạng giao nhận trước khi ghi nhận hoàn tiền.');
     if($o['payment_status']!=='paid'||mb_strlen($note)<5) throw new DomainException('Cần xác nhận hoàn tiền thực tế và mã đối soát.');
     $q=$this->db->prepare("UPDATE orders SET payment_status='refunded' WHERE id=?");$q->execute([$id]);
    }else{

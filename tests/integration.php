@@ -46,6 +46,22 @@ $_SESSION['cart'] = $cart;
 $_SESSION['checkout_key'] = $key;
 check($m->sessionCart() === [] && $_SESSION['cart'] === [] && !isset($_SESSION['checkout_key']), 'withdrawn item removed from session and quote invalidated');
 $db->exec('UPDATE products SET is_active=1 WHERE id='.$pid);
+// Recording a refund while shipping previously left the order impossible to complete.
+$m->transition($id3, 'packing', $uid, 'Test packing');
+$m->transition($id3, 'shipping', $uid, 'Test shipping');
+try {
+    $m->transition($id3, 'refunded', $uid, 'Test refund');
+    check(false, 'refund during shipping');
+} catch (DomainException $e) {
+    $row = $db->query('SELECT * FROM orders WHERE id=' . $id3)->fetch();
+    check($row['order_status'] === 'shipping' && $row['payment_status'] === 'paid'
+        && $row['stock_state'] === 'held', 'shipping refund leaves payment and stock unchanged');
+}
+$m->transition($id3, 'completed', $uid, 'Test delivery');
+$m->transition($id3, 'refunded', $uid, 'Test refund after delivery');
+$row = $db->query('SELECT * FROM orders WHERE id=' . $id3)->fetch();
+check($row['payment_status'] === 'refunded' && $row['stock_state'] === 'consumed'
+    && $stock() === 2, 'refund after delivery does not restock automatically');
 // Leave only isolated fixtures for the parallel worker test.
 file_put_contents(getenv('TEST_FIXTURE_PATH') ?: sys_get_temp_dir().'/mth-test-fixture.json',json_encode(['variant_id'=>$vid,'product_id'=>$pid,'user_id'=>$uid,'admin_email'=>$adminEmail]));
 echo 'TOTAL '.$passed." PASS; synthetic IPN is NOT a real sandbox transaction.\n";

@@ -38,4 +38,4 @@
         <textarea name="description" rows="7" placeholder="Mô tả chất liệu, phom dáng và tinh thần thiết kế..."><?= e($product['description'] ?? '') ?></textarea>
     </label>
 </div>
-<label class="admin-field"><span>Giá khuyến mãi (để trống nếu không có)</span><input type="number" min="1" name="sale_price" value="<?=e($product['sale_price']??'')?>"></label><label><input type="checkbox" name="is_active" <?=!isset($product)||$product['is_active']?'checked':''?>> Đang bán</label>
+<label class="admin-field"><span>Giá khuyến mãi (để trống nếu không có)</span><input type="number" min="1" name="sale_price" value="<?=e(preg_replace('/[.]00$/', '', (string)($product['sale_price'] ?? '')))?>"></label><label><input type="checkbox" name="is_active" <?=!isset($product)||$product['is_active']?'checked':''?>> Đang bán</label>
