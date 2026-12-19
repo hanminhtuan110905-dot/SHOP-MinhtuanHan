@@ -33,7 +33,6 @@
   document.getElementById('menuOpen')?.addEventListener('click', () => openPanel(menu));
   document.getElementById('menuClose')?.addEventListener('click', closePanels);
   document.getElementById('searchOpen')?.addEventListener('click', () => openPanel(search));
-  document.getElementById('searchOpenMobile')?.addEventListener('click', () => openPanel(search));
   document.getElementById('searchClose')?.addEventListener('click', closePanels);
   shade?.addEventListener('click', closePanels);
   document.addEventListener('keydown', e => { if(e.key === 'Escape') closePanels(); });
@@ -59,9 +58,4 @@
       }
     });
   }
-
-  document.querySelectorAll('.wish-button').forEach(btn => btn.addEventListener('click', () => {
-    btn.classList.toggle('active');
-    btn.textContent = btn.classList.contains('active') ? '♥' : '♡';
-  }));
 })();

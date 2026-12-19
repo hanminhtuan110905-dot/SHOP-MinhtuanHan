@@ -52,6 +52,24 @@ class Product
         return array_slice(array_values(array_filter($this->all(),fn($p)=>$p['is_active'])), 0, $limit);
     }
 
+    public function savedProducts(array $ids): array
+    {
+        if (!$ids) return [];
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $query = $this->db->prepare(
+            "SELECT p.*, (SELECT COALESCE(SUM(v.stock),0) FROM product_variants v
+                          WHERE v.product_id=p.id) available_stock
+             FROM products p WHERE p.is_active=1 AND p.id IN ($placeholders)"
+        );
+        $query->execute(array_values($ids));
+        $byId = array_column($query->fetchAll(), null, 'id');
+        $products = [];
+        foreach ($ids as $id) {
+            if (isset($byId[$id])) $products[] = $this->withResolvedImage($byId[$id]);
+        }
+        return $products;
+    }
+
     public function catalog(array $filters = []): array
     {
         $products = $this->all();

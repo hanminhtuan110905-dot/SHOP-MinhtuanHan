@@ -9,17 +9,62 @@ $total = 0;
 foreach ($cart as $item) $total += $item['price'] * $item['cart_qty'];
 ?>
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="public/css/style.css"><title>Checkout | MinhtuanHan</title></head>
-<body class="account-body">
-<header class="account-header"><a href="index.php?action=cart" class="account-back">← Bag</a><a href="index.php" class="account-wordmark">MinhtuanHan</a><span></span></header>
-<main class="checkout-luxury">
-<section class="checkout-form-wrap"><p class="auth-kicker">Secure Checkout</p><h1>Thông tin giao hàng</h1><?php if ($notice = flash("cart_notice")): ?><p role="status"><?=e($notice)?></p><?php endif; ?><?php if($error):?><div class="auth-alert error"><?=e($error)?></div><?php endif;?>
-<form method="post" action="index.php?action=place-order" class="auth-form checkout-form"><?=csrf_field()?><input type="hidden" name="checkout_key" value="<?=e($_SESSION['checkout_key'])?>">
-<label>Họ và tên</label><input required name="customer_name" value="<?=e($name)?>" autocomplete="name">
-<label>Email</label><input type="email" required name="email" value="<?=e($email)?>" autocomplete="email">
-<label>Số điện thoại</label><input required name="phone" value="<?=e($phone)?>" autocomplete="tel">
-<label>Địa chỉ</label><textarea required name="address" rows="4"><?=e($address)?></textarea>
-<div class="payment-method"><span>Phương thức thanh toán</span><label><input type="radio" name="payment_method" value="COD" checked> COD — thanh toán khi nhận hàng</label><?php if(env('VNPAY_ENABLED')==='1'):?><label><input type="radio" name="payment_method" value="VNPAY"> VNPay <?=env('VNPAY_ENV')==='production'?'':'(sandbox)'?></label><?php endif;?></div>
-<button class="auth-primary" type="submit">Đặt hàng</button></form></section>
-<aside class="checkout-summary"><p class="auth-kicker">Your Bag</p><h2>Tóm tắt đơn hàng</h2><div class="summary-items"><?php foreach($cart as $item):?><div class="summary-item"><div><strong><?=e($item['name'])?></strong><small><?php if (!empty($item["size"])): ?>Size <?=e($item["size"])?> · <?php endif; ?>Số lượng <?= (int)$item['cart_qty'] ?></small></div><span><?=number_format($item['price']*$item['cart_qty'],0,',','.')?> ₫</span></div><?php endforeach;?></div><p>Phí giao hàng chưa bao gồm. Shop sẽ xác nhận riêng trước khi giao, không tự thu thêm qua VNPay.</p><div class="summary-total"><span>Tổng thanh toán</span><strong><?=number_format($total,0,',','.')?> ₫</strong></div><?php if(!is_logged_in()):?><p class="checkout-login-note">Đã có tài khoản? <a href="index.php?action=login">Đăng nhập</a> để lưu đơn hàng vào My Account.</p><?php endif;?></aside>
-</main></body></html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="stylesheet" href="public/css/style.css">
+    <link rel="stylesheet" href="public/css/shopping.css">
+    <title>Thanh toán | MinhtuanHan</title>
+</head>
+<body class="account-body shopping-body">
+<header class="account-header">
+    <a href="index.php?action=cart" class="account-back">← Giỏ hàng</a>
+    <a href="index.php" class="account-wordmark">MinhtuanHan</a><span></span>
+</header>
+<main class="payment-page">
+    <form method="post" action="index.php?action=place-order" class="payment-grid">
+        <?= csrf_field() ?>
+        <input type="hidden" name="checkout_key" value="<?= e($_SESSION['checkout_key']) ?>">
+        <section class="delivery">
+            <h1>Thông tin giao hàng</h1>
+            <?php if ($notice = flash('cart_notice')): ?><p role="status"><?= e($notice) ?></p><?php endif; ?>
+            <?php if ($error): ?><p role="alert"><?= e($error) ?></p><?php endif; ?>
+            <?php if (!is_logged_in()): ?>
+                <p><a href="index.php?action=login">Đăng nhập</a> để lưu đơn vào tài khoản của bạn.</p>
+            <?php endif; ?>
+            <label for="customer">Họ và tên</label>
+            <input required name="customer_name" id="customer" value="<?= e($name) ?>" autocomplete="name">
+            <label for="email">Email</label>
+            <input type="email" required name="email" id="email" value="<?= e($email) ?>" autocomplete="email">
+            <label for="phone">Số điện thoại</label>
+            <input type="tel" required name="phone" id="phone" value="<?= e($phone) ?>" autocomplete="tel">
+            <label for="address">Địa chỉ</label>
+            <textarea required name="address" id="address" autocomplete="street-address" rows="3"><?= e($address) ?></textarea>
+            <fieldset>
+                <legend>Phương thức thanh toán</legend>
+                <label><input type="radio" name="payment_method" value="COD" checked> Thanh toán khi nhận hàng (COD)</label>
+                <?php if (env('VNPAY_ENABLED') === '1'): ?>
+                    <label><input type="radio" name="payment_method" value="VNPAY"> VNPay <?= env('VNPAY_ENV') === 'production' ? '' : '(thử nghiệm)' ?></label>
+                <?php endif; ?>
+            </fieldset>
+        </section>
+        <aside class="order-review">
+            <h2>Tóm tắt đơn hàng</h2>
+            <?php foreach ($cart as $item): ?>
+                <div class="review-line">
+                    <div>
+                        <strong><?= e($item['name']) ?></strong>
+                        <small><?= $item['size'] === 'ONE' ? 'Một cỡ' : 'Cỡ ' . e($item['size']) ?> · Số lượng <?= (int)$item['cart_qty'] ?></small>
+                    </div>
+                    <span><?= number_format($item['price'] * $item['cart_qty'], 0, ',', '.') ?> ₫</span>
+                </div>
+            <?php endforeach; ?>
+            <p>Chưa gồm phí giao hàng. Shop sẽ xác nhận riêng trước khi giao<?= env('VNPAY_ENABLED') === '1' ? ', không tự thu thêm qua VNPay' : '' ?>.</p>
+            <div class="basket-total"><span>Tổng tiền hàng</span><strong><?= number_format($total, 0, ',', '.') ?> ₫</strong></div>
+            <button class="basket-next" type="submit">Đặt hàng</button>
+        </aside>
+    </form>
+</main>
+</body>
+</html>

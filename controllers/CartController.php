@@ -4,11 +4,16 @@ class CartController {
  private Commerce $m;
  public function __construct(PDO $db){$this->m=new Commerce($db);}
  public function add():void {
-  $id=(int)($_POST['variant_id']??0);$qty=(int)($_POST['quantity']??1);
+  $id = filter_var($_POST['variant_id'] ?? 0, FILTER_VALIDATE_INT);
+  $qty = filter_var($_POST['quantity'] ?? 1, FILTER_VALIDATE_INT);
+  if (!$id || $qty < 1 || $qty > 999) {
+   flash('error', 'Chọn kích cỡ và số lượng hợp lệ.');
+   redirect('index.php?action=cart');
+  }
   $line=$this->m->cart([$id=>['variant_id'=>$id,'cart_qty'=>$qty]]);
-  if(!$line || $qty<1 || $qty>999){flash('error','Chọn size và số lượng hợp lệ.');redirect('index.php?action=cart');}
+  if(!$line){flash('error','Chọn kích cỡ và số lượng hợp lệ.');redirect('index.php?action=cart');}
   $v=$line[$id];$qty+=($_SESSION['cart'][$id]['cart_qty']??0);
-  if($qty>$v['stock']){flash('error','Không đủ tồn kho.');redirect('index.php?action=cart');}
+  if($qty>min(999, $v['stock'])){flash('error','Số lượng trong giỏ vượt giới hạn hoặc tồn kho.');redirect('index.php?action=cart');}
   $_SESSION['cart'][$id]=['variant_id'=>$id,'cart_qty'=>$qty];unset($_SESSION['checkout_key']);redirect('index.php?action=cart');
  }
  public function show():void {$cart=$this->m->sessionCart();require __DIR__.'/../views/cart/index.php';}

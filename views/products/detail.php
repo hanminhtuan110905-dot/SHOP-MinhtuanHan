@@ -1,11 +1,5 @@
 <?php
-$cartCount = array_sum(
-    array_column(
-        $_SESSION['cart'] ?? [],
-        'cart_qty'
-    )
-);
-
+require_once __DIR__ . '/../partials/quantity.php';
 $description = trim(
     $product['description'] ?? ''
 );
@@ -38,6 +32,7 @@ if ($description === '') {
         rel="stylesheet"
         href="public/css/style.css"
     >
+    <link rel="stylesheet" href="public/css/shopping.css">
 </head>
 
 <body class="luxury-home product-detail-body">
@@ -62,13 +57,13 @@ require __DIR__
         <span>/</span>
 
         <a href="index.php?action=catalog">
-            Collection
+            Bộ sưu tập
         </a>
 
         <span>/</span>
 
         <span>
-            <?= e($product['category_name'] ?? 'Product') ?>
+            <?= e($product['category_name'] ?? 'Sản phẩm') ?>
         </span>
 
     </nav>
@@ -102,7 +97,7 @@ require __DIR__
                         <small>
                             <?= e(
                                 $product['category_name']
-                                ?? 'Collection'
+                                ?? 'Bộ sưu tập'
                             ) ?>
                         </small>
 
@@ -168,79 +163,40 @@ require __DIR__
 
 
 
-            <!-- STOCK -->
-
-            <div class="product-stock-line">
-
-                <?php if ((int)$product['quantity'] > 0): ?>
-
-                    <span class="stock-dot"></span>
-
-                    Còn
-                    <?= (int)$product['quantity'] ?>
-                    sản phẩm
-
-                <?php else: ?>
-
-                    <span class="stock-dot sold"></span>
-
-                    Hết hàng
-
-                <?php endif; ?>
-
-            </div>
-
-
-
-            <!-- ADD TO BAG -->
-
             <?php if ((int)$product['quantity'] > 0): ?>
-
-                <form class="purchase-controls" method="post" action="index.php?action=add-cart">
-                    <?=csrf_field()?>
-                    <label>Kích cỡ
-                        <select required name="variant_id">
-                            <option value="">Chọn size</option>
-                            <?php foreach ($variants as $v): ?>
-                                <option value="<?=(int)$v['id']?>" <?=$v['stock'] < 1 ? 'disabled' : ''?>>
-                                    <?=e($v['size'])?> · <?=$v['stock'] < 1 ? 'Hết hàng' : 'Còn ' . (int)$v['stock']?>
-                                </option>
+                <form class="size-form" method="post" action="index.php?action=add-cart"
+                      data-price="<?= (int)$product['price'] ?>">
+                    <?= csrf_field() ?>
+                    <fieldset>
+                        <legend>Kích cỡ</legend>
+                        <div class="size-list">
+                            <?php foreach ($variants as $variant): ?>
+                                <label>
+                                    <input type="radio" name="variant_id" value="<?= (int)$variant['id'] ?>"
+                                           data-stock="<?= (int)$variant['stock'] ?>" required
+                                           <?= $variant['stock'] < 1 ? 'disabled' : (count($variants) === 1 ? 'checked' : '') ?>>
+                                    <span><?= e($variant['size'] === 'ONE' ? 'Một cỡ' : $variant['size']) ?></span>
+                                </label>
                             <?php endforeach; ?>
-                        </select>
-                    </label>
-                    <label>Số lượng
-                        <input required type="number" name="quantity" min="1" max="999" value="1">
-                    </label>
-                    <button class="product-add-bag" type="submit">Thêm vào giỏ hàng</button>
+                        </div>
+                        <p class="size-hint" role="status">Chọn kích cỡ còn hàng.</p>
+                    </fieldset>
+                    <div class="quantity-line">
+                        <span>Số lượng</span>
+                        <?php quantityControl('quantity', 1, min(999, max(array_column($variants, 'stock')))); ?>
+                    </div>
+                    <button class="product-add-bag" type="submit">
+                        <span>Thêm vào giỏ hàng</span>
+                        <span data-line-total><?= number_format($product['price'], 0, ',', '.') ?> ₫</span>
+                    </button>
                 </form>
-
             <?php else: ?>
-
-                <button
-                    class="product-add-bag disabled"
-                    type="button"
-                    disabled
-                >
-                    Unavailable
-                </button>
-
+                <button class="product-add-bag disabled" type="button" disabled>Hết hàng</button>
             <?php endif; ?>
-            <!-- WISHLIST -->
-
-            <button
-                class="product-wishlist-button"
-                id="productWishlist"
-                type="button"
-            >
-                <span>♡</span>
-                Thêm vào danh sách yêu thích
+            <button class="product-wishlist-button" id="productWishlist" type="button"
+                    data-wish="<?= (int)$product['id'] ?>" aria-pressed="false">
+                <span aria-hidden="true">♡</span><span data-wish-label>Thêm vào yêu thích</span>
             </button>
-
-
-
-
-
-
 
             <!-- ACCORDION -->
 
@@ -311,8 +267,7 @@ require __DIR__
                         </p>
 
                         <p>
-                            Hỗ trợ thanh toán trực tuyến
-                            qua VNPAY.
+                            Thanh toán khi nhận hàng<?= env('VNPAY_ENABLED') === '1' ? ' hoặc qua VNPay' : '' ?>.
                         </p>
 
                     </div>
@@ -339,7 +294,7 @@ require __DIR__
             <div class="related-heading">
 
                 <p class="eyebrow dark">
-                    You May Also Like
+                    Gợi ý phối đồ
                 </p>
 
                 <h2>
@@ -357,8 +312,8 @@ require __DIR__
                 ): ?>
 
                     <article class="related-card">
-
-
+                        <button class="wish-button" type="button" data-wish="<?= (int)$related['id'] ?>"
+                                aria-label="Yêu thích <?= e($related['name']) ?>" aria-pressed="false">♡</button>
                         <a
                             class="related-image"
                             href="index.php?action=product&id=<?= (int)$related['id'] ?>"
@@ -446,47 +401,6 @@ document.querySelectorAll('.product-gallery-thumb').forEach(button => {
         });
     });
 });
-
-const wishlistKey='mth-wish-<?= (int)$product['id'] ?>';
-const wishlistButton =
-    document.getElementById(
-        'productWishlist'
-    );
-
-if (wishlistButton) {
-    wishlistButton.title='Lưu yêu thích trên thiết bị này';
-    if(localStorage.getItem(wishlistKey)) {wishlistButton.classList.add('active');wishlistButton.querySelector('span').textContent='♥';}
-
-
-    wishlistButton.addEventListener(
-        'click',
-        () => {
-
-            const active =
-                wishlistButton.classList.toggle(
-                    'active'
-                );
-
-            localStorage.setItem(wishlistKey,active?'1':'');
-            wishlistButton.querySelector(
-                'span'
-            ).textContent =
-                active
-                ? '♥'
-                : '♡';
-
-
-            wishlistButton.childNodes[
-                wishlistButton.childNodes.length - 1
-            ].textContent =
-                active
-                ? ' Đã thêm vào yêu thích'
-                : ' Thêm vào danh sách yêu thích';
-
-        }
-    );
-
-}
 
 </script>
 
