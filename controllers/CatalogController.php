@@ -31,6 +31,25 @@ class CatalogController
     {
         $this->render();
     }
+
+    public function wishlist(): void
+    {
+        if (!isset($_GET['ids'])) {
+            require __DIR__ . '/../views/catalog/wishlist.php';
+            return;
+        }
+
+        // The browser sends saved product IDs in batches of at most 50.
+        if (!preg_match('/^[1-9][0-9]{0,9}(?:,[1-9][0-9]{0,9}){0,49}$/D', $_GET['ids'])) {
+            http_response_code(422);
+            return;
+        }
+        $ids = array_unique(array_map('intval', explode(',', $_GET['ids'])));
+        foreach ($this->products->savedProducts($ids) as $product) {
+            require __DIR__ . '/../views/partials/product_card.php';
+        }
+    }
+
     public function detail(): void
 {
     $id = (int)($_GET['id'] ?? 0);
@@ -101,33 +120,33 @@ class CatalogController
         $isNew = !empty($filters['new']);
 
         $typeLabels = [
-            'ready-to-wear' => 'Ready-to-Wear',
-            'shoes' => 'Shoes',
-            'bags' => 'Bags',
-            'accessories' => 'Accessories',
+            'ready-to-wear' => 'Trang phục',
+            'shoes' => 'Giày',
+            'bags' => 'Túi',
+            'accessories' => 'Phụ kiện',
         ];
 
         if ($isNew && !$gender) {
             return [
-                'eyebrow' => 'New Arrivals',
+                'eyebrow' => 'Mới ra mắt',
                 'title' => 'Sản phẩm mới',
-                'campaign' => 'The New Collection',
+                'campaign' => 'Bộ sưu tập mới',
                 'description' => 'Những thiết kế mới nhất của MinhtuanHan dành cho cả nam và nữ.',
                 'theme' => 'new',
             ];
         }
 
         $genderLabel = $gender === 'women' ? 'Nữ' : ($gender === 'men' ? 'Nam' : 'MinhtuanHan');
-        $genderEnglish = $gender === 'women' ? 'Women 2026' : ($gender === 'men' ? 'Men 2026' : 'The Selection');
-        $title = $type ? (($typeLabels[$type] ?? 'Collection') . ' ' . mb_strtolower($genderLabel, 'UTF-8')) : 'Trang phục ' . mb_strtolower($genderLabel, 'UTF-8');
-        if (!$gender && $type) {
+        $eyebrow = $gender === 'women' ? 'Nữ 2026' : ($gender === 'men' ? 'Nam 2026' : 'Tuyển chọn');
+        $title = $type ? (($typeLabels[$type] ?? 'Bộ sưu tập') . ' ' . mb_strtolower($genderLabel, 'UTF-8')) : 'Trang phục ' . mb_strtolower($genderLabel, 'UTF-8');
+        if (!$gender) {
             $title = $typeLabels[$type] ?? 'Bộ sưu tập';
         }
 
         return [
-            'eyebrow' => $genderEnglish,
+            'eyebrow' => $eyebrow,
             'title' => ucfirst($title),
-            'campaign' => $type ? ($typeLabels[$type] ?? 'Collection') : ($gender === 'women' ? "The Women's Collection" : ($gender === 'men' ? "The Men's Collection" : 'Discover the House')),
+            'campaign' => $type ? ($typeLabels[$type] ?? 'Bộ sưu tập') : ($gender === 'women' ? "Bộ sưu tập nữ" : ($gender === 'men' ? "Bộ sưu tập nam" : 'Khám phá MinhtuanHan')),
             'description' => $gender === 'women'
                 ? 'Một tuyển chọn dành cho nữ với tinh thần tối giản, hiện đại và thanh lịch.'
                 : ($gender === 'men'

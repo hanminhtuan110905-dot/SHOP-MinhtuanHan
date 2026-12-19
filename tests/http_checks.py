@@ -24,6 +24,12 @@ def token(html):return re.search('name="csrf_token" value="([a-f0-9]+)"',html).g
 try:
  for path in ['index.php','index.php?action=catalog','index.php?action=product&id='+str(fixture['product_id']),'index.php?action=login','index.php?action=register','index.php?action=cart']:
   status,body,_=req(path);check(status==200 and 'Fatal error' not in body,'render '+path)
+ status,h,_=req('index.php?action=wishlist')
+ check(status==200 and 'id="savedGrid"' in h and 'public/js/favorites.js' in h,'wishlist renders on its own route')
+ pid=str(fixture['product_id'])
+ status,h,_=req('index.php?action=wishlist&ids='+pid+','+pid)
+ check(status==200 and h.count('data-card-id=')==1 and '90.000 ₫' in h,'saved products use current sale price without duplicates')
+ check(req('index.php?action=wishlist&ids=1,no')[0]==422 and req('index.php?action=wishlist&ids='+','.join(['1']*51))[0]==422,'wishlist validates IDs and limits batch size')
  status,h,_=req('index.php?action=men&q=Atelier')
  import html
  tabs=re.search(r'<nav[^>]*class="catalog-tabs".*?</nav>',h,re.S)
@@ -50,10 +56,18 @@ try:
  # replenish isolated variant and test browser cart/checkout
  run_php('require "config/database.php";$d=(new Database())->connect();$d->exec("UPDATE product_variants SET stock=4 WHERE id='+str(fixture['variant_id'])+'");')
  status,h,_=req('index.php?action=product&id='+str(fixture['product_id']));t=token(h)
+ check('type="radio" name="variant_id"' in h and 'data-stock="4"' in h and 'id="cartDrawer"' in h,'size stock and cart drawer rendered')
+ status,h,_=req('index.php?action=add-cart',{'csrf_token':t,'variant_id':fixture['variant_id'],'quantity':'1.5'})
+ check('role="alert"' in h and 'data-count="0"' in h,'reject fractional quantities without changing cart')
  status,h,_=req('index.php?action=add-cart',{'csrf_token':t,'variant_id':fixture['variant_id'],'quantity':1})
  check(status==200 and 'Test product' in h,'HTTP add selected size to cart')
  status,h,_=req('index.php?action=update-cart',{'csrf_token':t,'qty['+str(fixture['variant_id'])+']':2})
  check(status==200 and 'value="2"' in h,'HTTP update cart')
+ check('data-count="2"' in h and 'data-total>180.000 ₫' in h,'cart counts units and uses sale price')
+ status,h,_=req('index.php?action=add-cart',{'csrf_token':t,'variant_id':fixture['variant_id'],'quantity':3})
+ check('role="alert"' in h and 'data-count="2"' in h,'additional quantity cannot exceed remaining stock')
+ status,h,url=req('index.php?action=update-cart',{'csrf_token':t,'qty['+str(fixture['variant_id'])+']':2,'next':'checkout'})
+ check('action=checkout' in url and 'Cỡ M · Số lượng 2' in h and h.index('180.000 ₫')<h.index('>Đặt hàng<'),'order review before submit with correct size, quantity and total')
  status,h,_=req('index.php?action=checkout');t=token(h);key=re.search('name="checkout_key" value="([a-f0-9]+)"',h).group(1)
  status,h,url=req('index.php?action=place-order',{'csrf_token':t,'checkout_key':key,'customer_name':'HTTP Buyer','email':email,'phone':'0900000000','address':'Test address only','payment_method':'COD','amount':1})
  check(status==200 and 'order-success' in url and 'pending' in h,'HTTP COD checkout with forged amount ignored')
@@ -87,6 +101,8 @@ try:
  check(status==200 and 'Không thể cập nhật tồn kho' in h and 'XL: 3' in h,'rejected stock change visible on edit page')
  check(req('index.php?action=admin-stock',{'csrf_token':t,'product_id':new_id,'size':'INVALID','delta':3})[0]==422,'invalid size rejected')
  check(req('index.php?action=delete',{'csrf_token':t,'id':new_id})[0]==200 and req('index.php?action=product&id='+str(new_id))[0]==404,'admin stop sale preserves product and hides storefront')
+ status,h,_=req('index.php?action=wishlist&ids='+str(new_id))
+ check(status==200 and 'data-card-id' not in h,'withdrawn product excluded from wishlist')
  check(req('index.php?action=sitemap')[0]==200,'sitemap response')
  # Persistent limiter must survive a new session.
  for j in range(10):

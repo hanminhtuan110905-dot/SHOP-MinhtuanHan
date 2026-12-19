@@ -15,6 +15,7 @@
         rel="stylesheet"
         href="public/css/style.css"
     >
+    <link rel="stylesheet" href="public/css/shopping.css">
 </head>
 
 
@@ -169,7 +170,7 @@ $catalogUrl = static function (array $changes = []) use ($filters): string
                     'new'  => null
                 ]) ?>"
             >
-                Ready-to-Wear
+                Trang phục
             </a>
 
 
@@ -180,7 +181,7 @@ $catalogUrl = static function (array $changes = []) use ($filters): string
                     'new'  => null
                 ]) ?>"
             >
-                Shoes
+                Giày
             </a>
 
 
@@ -191,7 +192,7 @@ $catalogUrl = static function (array $changes = []) use ($filters): string
                     'new'  => null
                 ]) ?>"
             >
-                Bags
+                Túi
             </a>
 
 
@@ -202,7 +203,7 @@ $catalogUrl = static function (array $changes = []) use ($filters): string
                     'new'  => null
                 ]) ?>"
             >
-                Accessories
+                Phụ kiện
             </a>
 
 
@@ -472,7 +473,8 @@ $catalogUrl = static function (array $changes = []) use ($filters): string
                             <button
                                 class="wish-button catalog-wish"
                                 type="button"
-                                aria-label="Yêu thích"
+                                data-wish="<?= (int)$product['id'] ?>" aria-pressed="false"
+                                aria-label="Yêu thích <?= e($product['name']) ?>"
                             >
                                 ♡
                             </button>
@@ -484,7 +486,7 @@ $catalogUrl = static function (array $changes = []) use ($filters): string
                             <?php if ($product['is_new']): ?>
 
                                 <span class="catalog-new-label">
-                                    New
+                                    Mới
                                 </span>
 
                             <?php endif; ?>
@@ -549,7 +551,7 @@ $catalogUrl = static function (array $changes = []) use ($filters): string
                                     class="catalog-add-bag"
                                     href="index.php?action=product&id=<?= (int)$product['id'] ?>"
                                 >
-                                    Add to Bag
+                                    Chọn cỡ
                                 </a>
 
 
@@ -557,7 +559,7 @@ $catalogUrl = static function (array $changes = []) use ($filters): string
 
 
                                 <span class="catalog-unavailable">
-                                    Unavailable
+                                    Hết hàng
                                 </span>
 
 
@@ -607,7 +609,7 @@ $catalogUrl = static function (array $changes = []) use ($filters): string
                         : (
                             $gender === 'men'
                             ? 'index.php?action=men'
-                            : 'index.php?action=new-arrivals'
+                            : ($filters['new'] ? 'index.php?action=new-arrivals' : 'index.php?action=catalog')
                         )
                     ?>"
                 >
@@ -804,7 +806,7 @@ $catalogUrl = static function (array $changes = []) use ($filters): string
                 : (
                     $gender === 'women'
                     ? 'index.php?action=women'
-                    : 'index.php?action=new-arrivals'
+                    : ($filters['new'] ? 'index.php?action=new-arrivals' : 'index.php?action=catalog')
                 )
             ?>"
         >

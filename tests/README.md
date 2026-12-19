@@ -7,3 +7,13 @@ Chỉ chạy trên BẢN SAO SOURCE và database riêng tên kết thúc `_test`
 4. Syntax: chạy php -l cho từng file PHP. Trên PowerShell: `Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }`.
 
 Test HTTP không kiểm Apache .htaccess, HTTPS thật hoặc visual layout. Tự kiểm các mục đó theo [hướng dẫn triển khai](../docs/deployment.md). Sau test có thể bỏ database và source copy TEST theo quy trình nội bộ; test không tự xóa database để bảo toàn bằng chứng.
+
+## Kiểm thử giao diện mua hàng bằng Chromium
+
+Dùng một database riêng kết thúc bằng `_test`, đã chạy ba migration ở bước 1 và nhập `database/seed_san_pham_tuanhan.sql`. Cần giữ giá và số lượng mẫu ban đầu cho Áo thun nam. Chạy trong thư mục gốc của bản sao dự án.
+
+1. Cài Playwright bằng `python -m pip install playwright`. Chạy `python -m playwright install chromium` hoặc đặt biến `CHROMIUM_PATH` trỏ tới Chromium đã cài có hỗ trợ video MP4.
+2. Khởi động `php -S 127.0.0.1:18089 -t .` với cấu hình database test.
+3. Trong cửa sổ khác dùng cùng cấu hình môi trường, chạy `python tests/shopping_ui.py`.
+
+Bài kiểm thử mở trình duyệt mới cho mỗi chiều rộng 320, 390 và 1440 px. Nó kiểm tra video, yêu thích, chọn cỡ, giỏ trượt, giới hạn tồn, lưu số lượng và tóm tắt đơn. Bài kiểm thử dừng trước khi đặt đơn và chạy riêng với bộ kiểm thử HTTP trên GitHub Actions.

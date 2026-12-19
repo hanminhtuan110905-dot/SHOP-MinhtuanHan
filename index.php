@@ -59,6 +59,7 @@ case 'order-success': $orderController->success(); break;
     case 'men': $catalogController->men(); break;
     case 'women': $catalogController->women(); break;
     case 'catalog': $catalogController->index(); break;
+    case 'wishlist': $catalogController->wishlist(); break;
     case 'product': $catalogController->detail(); break;
     case 'story': require __DIR__ . '/views/pages/story.php'; break;
     case 'services': require __DIR__ . '/views/pages/services.php'; break;
